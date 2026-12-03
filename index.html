@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B57D0">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treino Meia">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Treino Meia das Pontes</title>
+<style>
+/* Layout: uma coluna de celular, treino do dia no topo, navegação fixa embaixo. Cores de tipo de treino são semânticas; o azul é o único acento. */
+:root{
+  --bg:#F2F4F5;--surface:#FFFFFF;--ink:#12181D;--muted:#5B6870;--line:#D9DFE3;--accent:#0B57D0;--on-accent:#FFFFFF;--bad:#B3261E;
+  --rest-bg:#E6EAED;--rest-fg:#47545B;--easy-bg:#DAF0E2;--easy-fg:#12612F;--qual-bg:#F9E8C3;--qual-fg:#704300;
+  --long-bg:#DAE7FB;--long-fg:#123F8C;--race-bg:#F9D8D8;--race-fg:#8A1818;
+  --fd:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--fb:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1417;--surface:#172026;--ink:#E8EEF1;--muted:#98A7B0;--line:#27353D;--accent:#6CA6FF;--on-accent:#0B1520;--bad:#FFB4AB;
+  --rest-bg:#222D33;--rest-fg:#B2BEC5;--easy-bg:#16372A;--easy-fg:#8FD9AE;--qual-bg:#41300F;--qual-fg:#F1C672;
+  --long-bg:#14305E;--long-fg:#A9C8FF;--race-bg:#4A1B1B;--race-fg:#FFABAB;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1417;--surface:#172026;--ink:#E8EEF1;--muted:#98A7B0;--line:#27353D;--accent:#6CA6FF;--on-accent:#0B1520;--bad:#FFB4AB;
+  --rest-bg:#222D33;--rest-fg:#B2BEC5;--easy-bg:#16372A;--easy-fg:#8FD9AE;--qual-bg:#41300F;--qual-fg:#F1C672;
+  --long-bg:#14305E;--long-fg:#A9C8FF;--race-bg:#4A1B1B;--race-fg:#FFABAB;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--fb);padding-block:16px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:640px;margin:0 auto}
+h1,h2,h3{font-family:var(--fd);margin:0;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 16px}
+.eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.count{font:700 26px/1.1 var(--fd);font-variant-numeric:tabular-nums}
+.count small{font:400 14px var(--fb);color:var(--muted);margin-left:6px}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;text-align:right}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.sync.ok i{background:var(--easy-fg)}
+.sync.err i{background:var(--bad)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--rest-bg);color:var(--rest-fg)}
+.chip.easy{background:var(--easy-bg);color:var(--easy-fg)}
+.chip.qual{background:var(--qual-bg);color:var(--qual-fg)}
+.chip.long{background:var(--long-bg);color:var(--long-fg)}
+.chip.race{background:var(--race-bg);color:var(--race-fg)}
+.chip.str{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.km{display:flex;align-items:baseline;gap:8px;margin:10px 0 4px}
+.km b{font:700 48px/1 var(--fd);font-variant-numeric:tabular-nums}
+.km span{color:var(--muted);font-size:13px}
+.detail{margin-top:8px;max-width:65ch}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.nav .t{text-align:center;min-width:0}
+.nav .t b{display:block;font:700 17px/1.2 var(--fd)}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--fb);padding:10px 14px;border-radius:10px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
+.btn.ic{width:44px;padding:0;font-size:22px;line-height:1}
+.btn:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+input,select,textarea{font:400 16px var(--fb);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+ul.steps{margin:8px 0 0;padding-left:18px}
+ul.steps li{margin:3px 0}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted);font-weight:400;font-size:20px;line-height:1}
+details[open]>summary::after{content:"−"}
+.wk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.wk+.wk{margin-top:10px}
+.wk summary small{font-weight:400;color:var(--muted);display:block;font-size:12px}
+.day{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.day:first-of-type{border-top:0}
+.day .d{font-size:12px;color:var(--muted);line-height:1.25}
+.day .d b{display:block;color:var(--ink);font-size:14px}
+.day .h{min-width:0}
+.day .h .t{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day .k{font:700 15px var(--fd);font-variant-numeric:tabular-nums;text-align:right}
+.day.cur{background:var(--bg);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:8px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:500;border-top:0;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;padding:10px 2px;border-radius:10px;min-height:44px}
+.tabs a[aria-current="page"]{color:var(--accent);background:var(--bg)}
+.h3s{margin:0 0 8px}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+svg text{font-family:var(--fb);fill:var(--muted);font-size:10px}
+textarea.ex{min-height:120px;font:12px/1.4 ui-monospace,monospace}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+
+/* ---------- camada colorida ---------- */
+:root{
+  --bg:#EAF0FA;
+  --rest-b:#475569;--easy-b:#15803D;--qual-b:#B45309;--long-b:#1D4ED8;--race-b:#B91C1C;
+  --rest-s:#94A3B8;--easy-s:#22C55E;--qual-s:#F59E0B;--long-s:#3B82F6;--race-s:#EF4444;
+  --t1:#2563EB;--t2:#16A34A;--t3:#EA7A0C;--t4:#DB2777;--t5:#7C3AED;
+  --p0:#0D9488;--p1:#2563EB;--p2:#64748B;--p3:#EA580C;--p4:#7C3AED;
+  --g1:#0B57D0;--g2:#6D28D9;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --t1:#6CA6FF;--t2:#5EDC8A;--t3:#FFAA5C;--t4:#FF7EB6;--t5:#B69CFF;
+  --p0:#2DD4BF;--p1:#6CA6FF;--p2:#94A3B8;--p3:#FB923C;--p4:#B69CFF;--g1:#1E40AF;--g2:#5B21B6}}
+:root[data-theme="dark"]{
+  --t1:#6CA6FF;--t2:#5EDC8A;--t3:#FFAA5C;--t4:#FF7EB6;--t5:#B69CFF;
+  --p0:#2DD4BF;--p1:#6CA6FF;--p2:#94A3B8;--p3:#FB923C;--p4:#B69CFF;--g1:#1E40AF;--g2:#5B21B6}
+.k-rest{--kb:var(--rest-s);--kc:var(--rest-b)}.k-easy{--kb:var(--easy-s);--kc:var(--easy-b)}
+.k-qual{--kb:var(--qual-s);--kc:var(--qual-b)}.k-long{--kb:var(--long-s);--kc:var(--long-b)}
+.k-race{--kb:var(--race-s);--kc:var(--race-b)}
+.chip.rest{background:var(--rest-b);color:#fff}.chip.easy{background:var(--easy-b);color:#fff}
+.chip.qual{background:var(--qual-b);color:#fff}.chip.long{background:var(--long-b);color:#fff}
+.chip.race{background:var(--race-b);color:#fff}
+.top{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;padding:16px 18px;border-radius:18px;align-items:center;box-shadow:0 8px 22px rgba(60,50,170,.28)}
+.top .eyebrow,.top .count small,.top .sync{color:rgba(255,255,255,.9)}
+.top .sync i{background:#fff}.top .sync.ok i{background:#86EFAC}.top .sync.err i{background:#FCA5A5}
+.hero{border:0;border-left:7px solid var(--kb);background:linear-gradient(135deg,color-mix(in srgb,var(--kb) 22%,var(--surface)),var(--surface) 68%)}
+.hero .km b{color:var(--kc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero .km b{color:var(--kb)}}
+:root[data-theme="dark"] .hero .km b{color:var(--kb)}
+section.card:not(.hero):nth-of-type(5n+1){border-top:4px solid var(--t1)}
+section.card:not(.hero):nth-of-type(5n+2){border-top:4px solid var(--t2)}
+section.card:not(.hero):nth-of-type(5n+3){border-top:4px solid var(--t3)}
+section.card:not(.hero):nth-of-type(5n+4){border-top:4px solid var(--t4)}
+section.card:not(.hero):nth-of-type(5n+5){border-top:4px solid var(--t5)}
+.day{border-left:4px solid var(--kb,transparent);padding-left:10px}
+.wk{border-left:6px solid var(--pc,var(--line))}
+.wk.p0{--pc:var(--p0)}.wk.p1{--pc:var(--p1)}.wk.p2{--pc:var(--p2)}.wk.p3{--pc:var(--p3)}.wk.p4{--pc:var(--p4)}
+.bar i{background:linear-gradient(90deg,var(--easy-s),var(--long-s))}
+.btn.pri{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:transparent;color:#fff}
+.tabs{box-shadow:0 -6px 18px rgba(20,30,60,.08)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px}
+.tabs a::before{font-size:19px;line-height:1;opacity:.8}
+.tabs a[data-r="hoje"]{--c:var(--t1)}.tabs a[data-r="hoje"]::before{content:"🏃"}
+.tabs a[data-r="plano"]{--c:var(--t2)}.tabs a[data-r="plano"]::before{content:"📅"}
+.tabs a[data-r="ritmos"]{--c:var(--t3)}.tabs a[data-r="ritmos"]::before{content:"⏱️"}
+.tabs a[data-r="dieta"]{--c:var(--t4)}.tabs a[data-r="dieta"]::before{content:"🍌"}
+.tabs a[data-r="registro"]{--c:var(--t5)}.tabs a[data-r="registro"]::before{content:"📝"}
+.tabs a[aria-current="page"]{color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--surface));box-shadow:inset 0 -3px 0 var(--c)}
+.tabs a[aria-current="page"]::before{opacity:1}
+.fp-hard{--fc:#EA7A0C}.fp-long{--fc:#2563EB}.fp-eve{--fc:#7C3AED}.fp-after{--fc:#0D9488}
+.fp-light{--fc:#16A34A}.fp-eveRace{--fc:#DB2777}.fp-load{--fc:#CA8A04}.fp-race{--fc:#DC2626}
+details.fp{border-top:0;border-left:5px solid var(--fc);margin-top:8px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--fc) 8%,var(--surface))}
+.chip.fpc{background:color-mix(in srgb,var(--fc) 22%,var(--surface));color:var(--ink);border:1px solid var(--fc)}
+</style>
+</head><body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Meia das Pontes · 07/03/2027</div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="sync" id="sync"><i></i><span>Só neste aparelho</span></div>
+  </header>
+  <main id="v" class="stack"></main>
+</div>
+<nav class="tabs" id="tabs" aria-label="Seções">
+  <a href="#hoje" data-r="hoje">Hoje</a>
+  <a href="#plano" data-r="plano">Plano</a>
+  <a href="#ritmos" data-r="ritmos">Ritmos</a>
+  <a href="#dieta" data-r="dieta">Dieta</a>
+  <a href="#registro" data-r="registro">Registro</a>
+</nav>
+
+<script>
+(function(){
+'use strict';
+/* ---------- utilidades ---------- */
+var $=function(s,r){return (r||document).querySelector(s)};
+var p2=function(n){return String(n).padStart(2,'0')};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var DOW=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DOWF=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+var MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+var U0=Date.UTC(2026,10,30),LAST=97,HM=21.0975;
+var TYPE={rest:'Descanso',easy:'Leve',qual:'Qualidade',long:'Longão',race:'Prova'};
+function phc(ph){return /^Readapta/.test(ph)?'p0':/^Constru/.test(ph)?'p1':/^Descarga/.test(ph)?'p2':/^Bloco/.test(ph)?'p3':'p4'}
+function fkey(f){for(var k in F)if(F[k]===f)return k;return 'light'}
+function dAt(i){return new Date(U0+i*864e5)}
+function isoAt(i){var d=dAt(i);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())}
+function lbl(i){var d=dAt(i);return d.getUTCDate()+' '+MES[d.getUTCMonth()]}
+function todayIdx(){var n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-U0)/864e5)}
+function fmtP(s){s=Math.round(s);return Math.floor(s/60)+':'+p2(s%60)}
+function fmtHMS(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+'h'+p2(m)+'m'+p2(s%60)+'s'}
+function fmtDur(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+':'+p2(m)+':'+p2(s%60):m+':'+p2(s%60)}
+function parseP(t){var m=/^(\d{1,2}):(\d{2})$/.exec(String(t).trim());if(!m)return null;var s=+m[1]*60+ +m[2];return s>=180&&s<=480?s:null}
+function parseDur(t){t=String(t).trim();if(!t)return null;var a=t.split(':').map(Number);if(a.some(function(x){return !isFinite(x)||x<0}))return null;if(a.length===1)return a[0]*60;if(a.length===2)return a[0]*60+a[1];if(a.length===3)return a[0]*3600+a[1]*60+a[2];return null}
+function fmtKm(n){return (Math.round(n*10)/10).toString().replace('.',',')}
+function num(t){var n=parseFloat(String(t).replace(',','.'));return isFinite(n)?n:null}
+
+/* ---------- estado e salvamento ---------- */
+function defaults(){return {v:1,u:0,set:{pace:290,kg:78.5,hr:139,hm:'1:58:31',k5:'24:14'},done:{},wts:[]}}
+function norm(o){var d=defaults();o=o||{};d.u=o.u||0;d.set=Object.assign(d.set,o.set||{});if(!d.set.hm)d.set.hm='1:58:31';if(!d.set.k5)d.set.k5='24:14';d.done=o.done||{};d.wts=o.wts||[];return d}
+var S=defaults();
+try{var raw=localStorage.getItem('mdp1');if(raw)S=norm(JSON.parse(raw))}catch(e){}
+var dbRef=null,saveT=null,saving=false,pending=false;
+function setSync(k){var el=$('#sync');if(!el)return;el.className='sync '+(k==='cloud'?'ok':k==='error'?'err':'');
+  el.lastChild.textContent=k==='cloud'?'Salvo na sua conta':k==='error'?'Falha ao salvar na conta':k==='slow'?'Conta sem resposta':'Só neste aparelho'}
+function flush(){if(!dbRef)return;if(saving){pending=true;return}saving=true;
+  dbRef.set(JSON.parse(JSON.stringify(S))).then(function(){setSync('cloud')},function(){setSync('error')}).then(function(){saving=false;if(pending){pending=false;flush()}})}
+function touch(){S.u=Date.now();try{localStorage.setItem('mdp1',JSON.stringify(S))}catch(e){}if(dbRef){clearTimeout(saveT);saveT=setTimeout(flush,700)}}
+(function(){
+  if(!window.claude||!window.claude.use)return;
+  Promise.all([window.claude.use('db'),window.claude.use('user')]).then(function(r){
+    var db=r[0],user=r[1];if(!db||!user)return null;
+    return user.id().then(function(id){
+      if(!id)return;
+      dbRef=db.doc('data/users/'+id+'/state');
+      var tm=setTimeout(function(){setSync('slow')},10000),first=true;
+      dbRef.onSnapshot(function(snap){
+        var d=snap.exists?snap.data():null;
+        if(d&&(d.u||0)>(S.u||0)){S=norm(JSON.parse(JSON.stringify(d)));try{localStorage.setItem('mdp1',JSON.stringify(S))}catch(e){}render()}
+        else if(first&&(S.u||0)>0&&(!d||(S.u||0)>(d.u||0))){flush()}
+        first=false;if(!snap.metadata.fromCache){clearTimeout(tm);setSync('cloud')}
+      },function(){clearTimeout(tm);setSync('error')});
+    });
+  }).catch(function(){});
+})();
+
+/* ---------- ritmos ---------- */
+function pace(){return S.set.pace}
+function pace5(){var s=parseDur(S.set.k5);return s&&s>780&&s<2400?s/5:290}
+function tok(){var P=pace(),F=pace5();return {M:fmtP(P),T:fmtP(F+12),I:fmtP(F-5),V:fmtP(F-20),C:fmtP(F-3),J:fmtP(F+5),
+  E:fmtP(F+60)+'–'+fmtP(F+80),R:fmtP(F+80)+'–'+fmtP(F+110),A:fmtP(F+25),B:fmtP(F+10),
+  K:fmtP(F+15),L:fmtHMS(15*(F+15)),H:fmtHMS(HM*P)}}
+function sub(s){var t=tok();return s.replace(/@([MTIVCJERABKLH])/g,function(_,k){return t[k]})}
+
+/* ---------- plano ---------- */
+var REST='Descanso total. Uma caminhada leve de 20 a 30 min é opcional.';
+function D(k,h,km,d,o){var x={k:k,h:h,km:km,d:d};if(o)for(var y in o)x[y]=o[y];return x}
+var rA=function(){return D('rest','Força A',0,'',{s:'A'})},rB=function(){return D('rest','Força B',0,'',{s:'B'})},rD=function(){return D('rest','Descanso',0,'')};
+var strides6=function(n){return D('easy','Leve com strides',6,'6 km a @E e '+n+'×100 m de strides soltos, voltando caminhando.')};
+var PLAN=[
+{ph:'Readaptação e cadência',a:'two',p:0,b:'full',d:[rA(),strides6(6),
+  D('easy','Rodagem leve',7,'7 km a @E. Pode ser em jejum se estiver bem, por no máximo 60 min; senão coma uma banana antes.'),strides6(8),rB(),
+  D('long','Longão leve',10,'10 km a @E. Nos últimos 2 km, acelere até @A.'),rD()]},
+{ph:'Readaptação e cadência',a:'two',p:0,b:'two',d:[rA(),strides6(6),
+  D('easy','Rodagem leve',7,'7 km a @E. Pode ser em jejum se estiver bem, por no máximo 60 min; senão coma uma banana antes.'),strides6(8),rB(),
+  D('rest','Descanso e carboidrato',0,'Sem corrida. Jantar com carboidrato que você já testou e separe roupa, gel e número de peito: a prova é amanhã.'),
+  D('race','Circuito das Estações + longão',13,'Domingo, 13/12, no DAIA (Anápolis). A prova vale como o longão da semana e o total do dia é de 13 km. Com o 10K: 2 km de aquecimento a @E, 10 km controlados entre @T e @A (não é para correr no limite, a meta é fechar entre 50:30 e 52:00) e 1 km de volta à calma. Com o 5K: 2 km de aquecimento, 5 km a @T e 6 km leves a @E depois. FC máxima de 157 na prova. Gel só se passar de 60 min no total.',{q:10})]},
+{ph:'Construção de velocidade e força',a:'three',p:1,b:'full',d:[rA(),
+  D('qual','Tiros de 400 m',7,'2 km de aquecimento, 6×400 m a @V com 1\'30" de trote entre eles e 1 km de desaquecimento a @R.',{q:2.4}),
+  D('easy','Leve e pliometria',7,'7 km a @E. Pode ser em jejum se estiver bem, por no máximo 60 min. Depois, a pliometria curta.',{s:'P'}),
+  D('qual','Limiar curto',6,'2 km de aquecimento, 3 km a @T e 1 km de desaquecimento.',{q:3}),rB(),
+  D('long','Longão leve',12,'12 km a @E. Nos últimos 2 km, acelere até @B.'),rD()]},
+{ph:'Construção de velocidade e força',a:'three',p:1,b:'full',d:[rA(),
+  D('qual','Tiros de 400 m',8,'2 km de aquecimento, 8×400 m a @V com 1\'15" de trote entre eles e 1 km de desaquecimento.',{q:3.2}),
+  D('easy','Leve e pliometria',7,'7 km a @E. Pode ser em jejum se estiver bem, por no máximo 60 min. Depois, a pliometria curta.',{s:'P'}),
+  D('qual','Limiar',7,'2 km de aquecimento, 4 km a @T e 1 km de desaquecimento.',{q:4}),rB(),
+  D('long','Longão leve',13,'13 km a @E, sem trecho rápido: faltam 5 dias para a São Silvestre.'),rD()]},
+{ph:'Construção de velocidade e força',a:'reg',p:0,b:'full',d:[D('rest','Força A regenerativa',0,'',{s:'A'}),
+  D('qual','Tiros de 800 m',6,'1,5 km de aquecimento, 3×800 m a @C com 2\' de trote entre eles e 1 km de desaquecimento.',{q:2.4}),
+  D('rest','Descanso e hidratação',0,'Sem corrida. Beba água ao longo do dia e faça o jantar com carboidrato.'),
+  D('race','São Silvestre do Cerrado, 15 km',15,'Goiânia a Trindade, 31/12. Meta de cerca de @L (média de @K/km). Plano por trechos na aba Ritmos. Gel no km 8.'),
+  rD(),D('easy','Regenerativo',6,'6 km muito leves a @R.'),rD()]},
+{ph:'Construção de velocidade e força',a:'three',p:2,b:'full',d:[rA(),
+  D('qual','Tiros de 1000 m',9,'2 km de aquecimento, 5×1000 m a @I com 2\' de trote entre eles e 1 km de desaquecimento.',{q:5}),
+  D('easy','Leve e pliometria',7,'7 km a @E. Pode ser em jejum se estiver bem, por no máximo 60 min. Depois, a pliometria curta.',{s:'P'}),
+  D('qual','Limiar',8,'2 km de aquecimento, 5 km a @T e 1 km de desaquecimento.',{q:5}),rB(),
+  D('long','Longão leve ondulado',14,'14 km a @E em percurso ondulado. Primeiro longão depois da prova: sem trecho rápido.'),rD()]},
+{ph:'Descarga',a:'two',p:1,b:'two',d:[rA(),
+  D('qual','Tiros de 400 m',7,'2 km de aquecimento, 6×400 m a @V com 1\'30" de trote entre eles e 1 km de desaquecimento.',{q:2.4}),
+  D('easy','Leve e pliometria',6,'6 km a @E. Depois, a pliometria curta.',{s:'P'}),
+  D('easy','Leve com strides',6,'6 km a @E e 6×100 m de strides.'),rB(),
+  D('long','Longão contínuo',12,'12 km contínuos a @E.'),rD()]},
+{ph:'Bloco específico',a:'three',p:2,b:'full',d:[rA(),
+  D('qual','Tiros de 1500 m',10,'2 km de aquecimento, 4×1500 m a @C com 2\' de trote entre eles e 1 km de desaquecimento.',{q:6}),
+  D('easy','Leve e pliometria',8,'8 km a @E. Depois, a pliometria curta.',{s:'P'}),
+  D('easy','Leve com strides',7,'7 km a @E e 6×100 m de strides.'),rB(),
+  D('long','Longão com ritmo de prova',16,'16 km: 12 km a @E e os últimos 4 km a @M. Teste 2 géis (km 6 e 11) e a água em cada posto.',{q:4}),rD()]},
+{ph:'Bloco específico',a:'three',p:2,b:'full',d:[rA(),
+  D('qual','Tiros de 2000 m',10,'2 km de aquecimento, 3×2000 m a @J com 2\'30" de trote entre eles e 1 km de desaquecimento.',{q:6}),
+  D('easy','Leve e pliometria',8,'8 km a @E. Depois, a pliometria curta.',{s:'P'}),
+  D('easy','Leve com strides',8,'8 km a @E e 6×100 m de strides.'),rB(),
+  D('long','Longão-chave',19,'19 km: 14 km a @E e os últimos 5 km a @M. Simule a prova: jantar na véspera e 2 géis (km 6 e 12).',{q:5}),rD()]},
+{ph:'Bloco específico',a:'three',p:2,b:'full',d:[rA(),
+  D('qual','Tiros de 1000 m',10,'2 km de aquecimento, 6×1000 m a @I com 1\'45" de trote entre eles e 1 km de desaquecimento.',{q:6}),
+  D('easy','Leve e pliometria',7,'7 km a @E. Depois, a pliometria curta.',{s:'P'}),
+  D('qual','Limiar',8,'2 km de aquecimento, 5 km a @T e 1 km de desaquecimento.',{q:5}),rB(),
+  D('long','Longão leve ondulado',15,'15 km a @E em percurso ondulado, sem trecho rápido.'),rD()]},
+{ph:'Bloco específico: pico',a:'three',p:2,b:'full',d:[rA(),
+  D('qual','Tiros de 3000 m',12,'2 km de aquecimento, 3×3000 m a @T com 2\'30" de trote entre eles e 1 km de desaquecimento.',{q:9}),
+  D('easy','Leve e pliometria',8,'8 km a @E. Depois, a pliometria curta.',{s:'P'}),
+  D('easy','Leve com strides',7,'7 km a @E e 6×100 m de strides.'),rB(),
+  D('long','Longão de ensaio',21,'21 km: 15 km a @E e os últimos 6 km a @M. Ensaio completo: o café da prova e 3 géis (km 6, 11 e 16).',{q:6}),rD()]},
+{ph:'Bloco específico',a:'three',p:1,b:'full',d:[rA(),
+  D('qual','Tiros de 1000 m',9,'2 km de aquecimento, 5×1000 m a @I com 1\'45" de trote entre eles e 1 km de desaquecimento.',{q:5}),
+  D('easy','Leve e pliometria',8,'8 km a @E. Depois, a pliometria curta.',{s:'P'}),
+  D('qual','Ritmo de prova',6,'2 km de aquecimento, 3 km a @M e 1 km de desaquecimento.',{q:3}),rB(),
+  D('long','Longão leve',14,'14 km: 11 km a @E e os últimos 3 km a @M.',{q:3}),rD()]},
+{ph:'Polimento',a:'pol',p:0,b:'pol',d:[D('rest','Força A de polimento',0,'',{s:'A'}),
+  D('qual','Tiros de 1000 m',8,'2 km de aquecimento, 4×1000 m a @I com 2\' de trote entre eles e 1 km de desaquecimento.',{q:4}),
+  D('easy','Rodagem leve',6,'6 km a @E.'),
+  D('qual','Ritmo de prova',6,'2 km de aquecimento, 3 km a @M e 1 km de desaquecimento.',{q:3}),D('rest','Força B de polimento',0,'',{s:'B'}),
+  D('long','Longão curto',10,'10 km a @E; nos últimos 2 km, @M.',{q:2}),rD()]},
+{ph:'Semana da prova',a:'pre',p:0,b:'pol',d:[D('rest','Força A pré-prova',0,'',{s:'A'}),
+  D('qual','Ativação com tiros',5,'1,5 km de aquecimento, 4×400 m a @V com 1\'30" de trote entre eles e 1 km de desaquecimento.',{q:1.6}),
+  D('easy','Rodagem leve',5,'5 km a @E.'),
+  D('qual','Ativação em ritmo de prova',4,'1 km leve, 2 km a @M e 1 km leve.',{q:2}),
+  D('rest','Descanso total',0,'Durma bem e hidrate-se. Retire o kit se ainda não retirou.'),
+  D('easy','Trote de ativação',2,'2 km a @R e 4 strides, se quiser. Jantar com carboidrato que você já testou.'),
+  D('race','Meia Maratona das Pontes',21.1,'Meta de @H (@M/km). Plano de prova e passagens na aba Ritmos. Géis nos km 6, 11 e 16.')]}
+];
+function dayOf(i){return PLAN[Math.floor(i/7)].d[i%7]}
+function wKm(w){return PLAN[w].d.reduce(function(a,d){return a+d.km},0)}
+function wQ(w){return PLAN[w].d.reduce(function(a,d){return a+(d.q||0)},0)}
+function wDone(w){var t=0;for(var j=0;j<7;j++){var e=S.done[isoAt(w*7+j)];if(e&&e.km)t+=e.km}return t}
+
+/* ---------- força ---------- */
+var EXA=[['Clamshell (ostra)','15 por lado'],['Ponte de glúteo unilateral','12 por perna'],['Agachamento isométrico na parede','40 s'],['Step-down excêntrico, descendo em 3 s','10 por perna'],['Elevação de panturrilha unilateral','12 por perna'],['Stiff unilateral, sem peso','10 por perna'],['Prancha frontal','45 s']];
+function strengthHTML(code,w){
+  var wk=PLAN[w],h='',list=[],sets,tm;
+  if(code==='A'){
+    var a=wk.a;
+    if(a==='three'){sets=3;tm='cerca de 35 min';list=EXA}
+    else if(a==='two'){sets=2;tm='cerca de 25 min';list=EXA}
+    else if(a==='pre'){sets=2;tm='cerca de 15 min, leve';list=[EXA[0],EXA[1],EXA[2],EXA[6]]}
+    else{sets=2;tm='cerca de 20 min, leve';list=[EXA[0],EXA[1],EXA[2],EXA[3],EXA[6]]}
+    h='<h3 class="h3s">Força A: articular e core · '+tm+'</h3><ul class="steps">'+list.map(function(x){return '<li>'+x[0]+': '+sets+' séries de '+x[1]+'</li>'}).join('')+'</ul>'+
+      '<p class="note">Sem saltos neste dia. Faça 3 a 5 min de mobilidade antes. Foque no joelho alinhado ao 2º dedo do pé.</p>';
+  }else if(code==='P'){
+    var l=wk.p;
+    var rows=l>=2?[['Pogo jumps','3 séries de 20 s'],['Salto em afundo alternado (split jump)','3 séries de 6 por perna'],['Skater jump, parando 1 s em cada apoio','3 séries de 8 por lado']]
+      :[['Pogo jumps','2 séries de 20 s'],['Afundo reverso dinâmico','2 séries de 8 por perna'],['Skater jump, parando 1 s em cada apoio','2 séries de 6 por lado']];
+    h='<h3 class="h3s">Pliometria curta · 10 a 12 min, depois da corrida leve</h3><ul class="steps">'+rows.map(function(x){return '<li>'+x[0]+': '+x[1]+'</li>'}).join('')+'</ul>'+
+      '<p class="note">Aterrisse de forma suave e silenciosa, com 45 a 60 s de pausa. Pare se sentir dor no tendão de Aquiles, na canela ou na planta do pé.</p>';
+  }else{
+    var b=wk.b,s2=b==='full'?3:2,pol=b==='pol';
+    var rowsB=[['Flexão de braço',s2+' séries de 12 a 15'],['Barra fixa ou remada australiana',s2+' séries de 8 a 12'],['Mergulho no banco',s2+' séries de 12']];
+    if(!pol)rowsB.push(['Skipping A explosivo',s2+' séries de 20 s'],['Elevação de panturrilha explosiva',s2+' séries de 15']);
+    rowsB.push(['Prancha lateral',s2+' séries de 30 s por lado']);
+    h='<h3 class="h3s">Força B: tronco e reatividade · '+(b==='full'?'cerca de 30 min':b==='two'?'cerca de 25 min':'cerca de 20 min, leve, sem impacto')+'</h3><ul class="steps">'+rowsB.map(function(x){return '<li>'+x[0]+': '+x[1]+'</li>'}).join('')+'</ul>'+
+      '<p class="note">Não cansa as pernas antes do longão de sábado.</p>';
+  }
+  return h;
+}
+
+/* ---------- alimentação ---------- */
+var F={
+ hard:{t:'Dia de qualidade',g:'5 a 6',l:['Antes (30 a 45 min): banana, 1 colher de aveia e 1 de mel, ou 2 fatias de pão com geleia.','Depois (em até 1 h): ovos, pão, fruta e suco de uva ou água de coco.','Almoço e jantar com carboidrato: 6 a 8 colheres de arroz, macarrão ou 200 g de batata, mais proteína e salada.']},
+ long:{t:'Dia de longão',g:'6 a 7',l:['Café com carboidrato 2 a 3 h antes (pão, banana, aveia, mel). Repita a mesma combinação em todo longão.','Durante: 1 gel a cada 40 a 45 min a partir dos 14 km, como está no treino, e água em todo posto.','Depois (em até 1 h): refeição completa com carboidrato e proteína.']},
+ eve:{t:'Véspera de dia forte',g:'4 a 5',l:['Jantar com 150 g de proteína, 150 a 200 g de arroz, macarrão ou batata cozidos, legumes e azeite.','Evite fibra em excesso e novidades à noite.']},
+ after:{t:'Depois do longão',g:'4 a 5',l:['Reponha o glicogênio: carboidrato e proteína em todas as refeições.','Beba água ao longo do dia; urina clara é o sinal.']},
+ light:{t:'Dia leve',g:'3 a 4',l:['Café: ovos, pão integral e fruta. Almoço: metade do prato de salada, feijão, 5 a 6 colheres de arroz integral e 150 g de proteína.','Lanche: iogurte, aveia e chia. Jantar: proteína, legumes e carboidrato moderado.']},
+ eveRace:{t:'Véspera de prova',g:'6 a 8',l:['Jantar rico em carboidrato que você já testou. Nada novo.','Hidrate-se ao longo do dia. Separe gel, roupa e chip.']},
+ load:{t:'Carga de carboidrato',g:'6 a 8',l:['Aumente o carboidrato nas refeições principais (arroz, macarrão, batata, pão, frutas) e reduza fibra e gordura.','Sem novidades.']},
+ race:{t:'Dia de prova',g:'—',l:['Café 2 a 3 h antes, com o que você já testou nos longões.','Gel e água conforme o plano de prova na aba Ritmos.','Depois (em até 1 h): carboidrato e proteína.']}
+};
+function food(i){
+  var d=dayOf(i),nx=i<LAST?dayOf(i+1):null,pv=i>0?dayOf(i-1):null;
+  var hard=function(k){return k==='qual'||k==='long'||k==='race'};
+  if(d.k==='race')return F.race;
+  if(hard(d.k))return d.k==='long'?F.long:F.hard;
+  if(i===LAST-2)return F.load;
+  if(nx&&nx.k==='race')return F.eveRace;
+  if(nx&&hard(nx.k))return F.eve;
+  if(pv&&pv.k==='long')return F.after;
+  return F.light;
+}
+
+/* ---------- navegação ---------- */
+var cur=Math.max(0,Math.min(LAST,todayIdx())),editing=false,msg='';
+function route(){var r=location.hash.slice(1);return ['hoje','plano','ritmos','dieta','registro'].indexOf(r)>=0?r:'hoje'}
+function render(){
+  var r=route(),v=$('#v');
+  document.querySelectorAll('#tabs a').forEach(function(a){if(a.dataset.r===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  v.innerHTML=({hoje:vToday,plano:vPlan,ritmos:vPace,dieta:vDiet,registro:vLog})[r]();
+  var t=todayIdx(),c=$('#count');
+  c.innerHTML=t>LAST?'Plano concluído':(t<0?(-t)+'<small>dias para começar</small>':(LAST-t)+'<small>'+((LAST-t)===1?'dia':'dias')+' para a prova</small>');
+}
+
+/* ---------- Hoje ---------- */
+function vToday(){
+  var i=cur,w=Math.floor(i/7),j=i%7,wk=PLAN[w],d=wk.d[j],ti=todayIdx(),iso=isoAt(i),e=S.done[iso],f=food(i);
+  var h='<div class="nav"><button class="btn ic" data-act="prev" aria-label="Dia anterior"'+(i<=0?' disabled':'')+'>‹</button>'+
+   '<div class="t"><b>'+DOWF[j]+', '+lbl(i)+'</b><span class="muted small">'+(i===ti?'Hoje · ':'')+'Semana '+(w+1)+' de 14 · '+wk.ph+'</span></div>'+
+   '<button class="btn ic" data-act="next" aria-label="Próximo dia"'+(i>=LAST?' disabled':'')+'>›</button></div>';
+  h+='<section class="card hero k-'+d.k+'"><div class="row"><span class="chip '+d.k+'">'+TYPE[d.k]+'</span>'+(d.s?'<span class="chip str">'+(d.s==='A'?'Força A':d.s==='B'?'Força B':'Pliometria')+'</span>':'')+'</div>'+
+   '<h2 style="margin-top:10px">'+d.h+'</h2>'+(d.km?'<div class="km"><b>'+fmtKm(d.km)+'</b><span>km previstos</span></div>':'')+
+   '<p class="detail">'+sub(d.d||(d.s?'Sem corrida. Faça a sessão de força e a mobilidade.':REST))+'</p>'+
+   (d.k==='easy'||d.k==='long'?'<p class="small muted" style="margin-top:8px">Nos trechos leves, mantenha a FC até '+S.set.hr+' bpm. Se passar, diminua o ritmo ou caminhe um pouco.</p>':'')+
+   (d.s?'<div style="margin-top:12px">'+strengthHTML(d.s,w)+'</div>':'')+'</section>';
+  h+='<section class="card"><div class="row between"><h3>Alimentação do dia</h3><span class="chip fpc fp-'+fkey(f)+'">'+f.t+'</span></div><ul class="steps">'+f.l.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+
+   '<p class="note">Referência de carboidrato: '+f.g+' g por kg'+(f.g!=='—'?' (cerca de '+Math.round(parseFloat(f.g)*S.set.kg)+' a '+Math.round(parseFloat(f.g.split(' a ')[1]||f.g)*S.set.kg)+' g com '+String(S.set.kg).replace('.',',')+' kg)':'')+'. Detalhes na aba Dieta.</p></section>';
+  if(e&&!editing){
+    h+='<section class="card"><div class="row between"><h3>Treino registrado</h3><span class="chip easy">Feito</span></div><p style="margin-top:8px">'+
+     (e.km?fmtKm(e.km)+' km':'')+(e.t?' · '+fmtDur(e.t):'')+(e.km&&e.t?' · '+fmtP(e.t/e.km)+'/km':'')+(e.hr?' · FC '+e.hr+' bpm':'')+(e.rpe?' · esforço '+e.rpe+'/5':'')+'</p>'+
+     (e.n?'<p class="small muted" style="margin-top:6px">'+esc(e.n)+'</p>':'')+
+     '<div class="row" style="margin-top:12px"><button class="btn sm" data-act="edit">Editar</button><button class="btn sm" data-act="del">Remover</button></div></section>';
+  }else{
+    h+='<section class="card"><h3 class="h3s">'+(e?'Editar registro':'Registrar treino')+'</h3><div class="grid2">'+
+     '<label class="f">Distância (km)<input id="f-km" inputmode="decimal" placeholder="'+(d.km?fmtKm(d.km):'0')+'" value="'+(e&&e.km?fmtKm(e.km):'')+'"></label>'+
+     '<label class="f">Tempo (h:mm:ss)<input id="f-t" inputmode="numeric" placeholder="1:11:18" value="'+(e&&e.t?fmtDur(e.t):'')+'"></label>'+
+     '<label class="f">FC média (bpm)<input id="f-hr" inputmode="numeric" placeholder="144" value="'+(e&&e.hr?e.hr:'')+'"></label>'+
+     '<label class="f">Esforço<select id="f-rpe"><option value="">—</option>'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(e&&e.rpe===n?' selected':'')+'>'+n+(n===1?' · muito leve':n===5?' · máximo':'')+'</option>'}).join('')+'</select></label></div>'+
+     '<label class="f" style="margin-top:10px">Notas<input id="f-n" placeholder="Calor, pernas, dor, gel" value="'+(e?esc(e.n||''):'')+'"></label>'+
+     '<div class="err" id="err" role="alert">'+msg+'</div><div class="row"><button class="btn pri" data-act="save">Salvar registro</button>'+(editing?'<button class="btn" data-act="cancel">Cancelar</button>':'')+'</div></section>';
+  }
+  msg='';
+  var pk=wKm(w),dk=wDone(w),pct=pk?Math.min(100,Math.round(dk/pk*100)):0;
+  h+='<section class="card"><div class="row between"><h3>Semana '+(w+1)+'</h3><span class="muted small">'+fmtKm(dk)+' de '+fmtKm(pk)+' km</span></div><div class="bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>'+
+   '<p class="small muted">Km em ritmo forte: '+fmtKm(wQ(w))+' ('+Math.round(wQ(w)/pk*100)+'% do volume)</p>'+(i!==ti&&ti>=0&&ti<=LAST?'<div style="margin-top:10px"><button class="btn sm" data-act="tod">Ir para hoje</button></div>':'')+'</section>';
+  return h;
+}
+
+/* ---------- Plano ---------- */
+function vPlan(){
+  var ti=todayIdx(),cw=Math.floor(Math.max(0,Math.min(LAST,ti))/7),tot=0,h='';
+  for(var w=0;w<14;w++)tot+=wKm(w);
+  h+='<section class="card"><h3>14 semanas, 30/11 a 07/03</h3><p class="small muted" style="margin-top:4px">Volume total de '+fmtKm(tot)+' km, média de '+fmtKm(tot/14)+' km por semana e pico de '+fmtKm(Math.max.apply(null,PLAN.map(function(_,w){return wKm(w)})))+' km. Toque num dia para abrir o treino.</p>'+
+   '<div class="row" style="margin-top:10px">'+['rest','easy','qual','long','race'].map(function(k){return '<span class="chip '+k+'">'+TYPE[k]+'</span>'}).join('')+'</div></section>';
+  for(var w2=0;w2<14;w2++){
+    var wk=PLAN[w2];
+    h+='<details class="wk '+phc(wk.ph)+'"'+(w2===cw?' open':'')+'><summary><span>Semana '+(w2+1)+' · '+lbl(w2*7)+' a '+lbl(w2*7+6)+'<small>'+wk.ph+'</small></span><b style="font-family:var(--fd)">'+fmtKm(wKm(w2))+' km</b></summary><div>';
+    for(var j=0;j<7;j++){
+      var i=w2*7+j,d=wk.d[j],e=S.done[isoAt(i)];
+      h+='<button class="day k-'+d.k+(i===ti?' cur':'')+'" data-act="go" data-i="'+i+'"><span class="d"><b>'+DOW[j]+'</b>'+lbl(i)+'</span><span class="h"><span class="chip '+d.k+'" style="margin-bottom:2px">'+TYPE[d.k]+'</span><span class="t">'+d.h+(e?' · feito':'')+'</span></span><span class="k">'+(d.km?fmtKm(d.km):'')+'</span></button>';
+    }
+    h+='</div></details>';
+  }
+  return h;
+}
+
+/* ---------- Ritmos ---------- */
+function vPace(){
+  var P=pace(),F5=pace5(),t=tok(),h='';
+  var k5=parseDur(S.set.k5),hmR=parseDur(S.set.hm),calc='',T5=F5+12;
+  if(k5&&k5>780&&k5<2400){
+    var hmT=k5*Math.pow(HM/5,1.06),need=(hmT-HM*P)/hmT*100,mid=hmT*0.95/HM;
+    calc='<p class="small" style="margin-top:8px">Pelo seu 5K ('+fmtDur(k5)+'), a meia equivalente é '+fmtHMS(hmT)+' (fórmula de Riegel).'+(hmR?' Na meia de 22/11, em jejum e sem gel, você fez '+fmtHMS(hmR)+'.':'')+' Para '+fmtHMS(HM*P)+' você precisa melhorar '+(need>0?need.toFixed(1).replace('.',','):'0')+'%. Uma faixa comum de ganho em 14 semanas é de 3% a 7%: '+fmtHMS(hmT*0.97)+' a '+fmtHMS(hmT*0.93)+'. Ritmo no meio da faixa: '+fmtP(mid)+'/km.</p>'+
+      '<div class="tbl" style="margin-top:8px"><table><thead><tr><th>Para a meta de '+fmtHMS(HM*P)+'</th><th>Marca de checagem</th></tr></thead><tbody><tr><td>5K</td><td class="n">'+fmtDur(HM*P/Math.pow(HM/5,1.06))+'</td></tr><tr><td>10K</td><td class="n">'+fmtDur(HM*P/Math.pow(HM/10,1.06))+'</td></tr><tr><td>15K</td><td class="n">'+fmtDur(HM*P/Math.pow(HM/15,1.06))+'</td></tr></tbody></table></div>'+
+      (P<T5?'<p class="small" style="margin-top:8px">Seu ritmo-alvo ('+fmtP(P)+') é mais rápido que o seu limiar de hoje ('+fmtP(T5)+'). A meta depende de ganhar cerca de '+Math.round(T5-P)+' s/km de limiar.</p>':'')+
+      '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="usepace" data-v="'+Math.round(mid)+'">Usar '+fmtP(mid)+'/km como ritmo-alvo</button></div>';
+  }
+  h+='<section class="card"><h3 class="h3s">Seus números</h3><div class="grid2">'+
+   '<label class="f">Ritmo-alvo da meia (min/km)<input id="s-pace" inputmode="numeric" value="'+fmtP(P)+'"></label>'+
+   '<label class="f">Peso atual (kg)<input id="s-kg" inputmode="decimal" value="'+String(S.set.kg).replace('.',',')+'"></label>'+
+   '<label class="f">FC máxima nos treinos leves<input id="s-hr" inputmode="numeric" value="'+S.set.hr+'"></label>'+
+   '<label class="f">Tempo do 5K recente<input id="s-k5" placeholder="24:14" value="'+esc(S.set.k5||'')+'"></label>'+
+   '<label class="f">Tempo da meia de 22/11<input id="s-hm" placeholder="1:58:31" value="'+esc(S.set.hm||'')+'"></label></div>'+
+   '<div class="err" id="err" role="alert">'+msg+'</div>'+calc+
+   '<p class="note">O ritmo-alvo ('+t.M+'/km = '+fmtHMS(HM*P)+') define os blocos de ritmo de prova e os planos de prova. O tempo do 5K define os treinos leves, o limiar e os tiros: refaça o 5K a cada 4 a 6 semanas e atualize aqui. Seu 5K corresponde a '+fmtP(F5)+'/km, perto do ritmo-alvo da meia, e uma meia costuma sair 15 a 25 s/km mais lenta que o 5K. Use o 15K de 31/12 e um teste em fevereiro para decidir a meta. A faixa de ganho é uma referência aproximada, não uma garantia.</p></section>';
+  msg='';
+  h+='<section class="card"><h3 class="h3s">Zonas de ritmo</h3><div class="tbl"><table><thead><tr><th>Zona</th><th>Ritmo</th><th>Uso</th></tr></thead><tbody>'+
+   '<tr><td>Regenerativo</td><td class="n">'+t.R+'</td><td>Desaquecimento, trote de recuperação</td></tr>'+
+   '<tr><td>Leve</td><td class="n">'+t.E+'</td><td>Rodagens e início dos longões, FC até '+S.set.hr+'</td></tr>'+
+   '<tr><td>Prova</td><td class="n">'+t.M+'</td><td>Blocos dos longões e quintas</td></tr>'+
+   '<tr><td>Limiar</td><td class="n">'+t.T+'</td><td>Tempo run, 3000 m</td></tr>'+
+   '<tr><td>Intervalado</td><td class="n">'+t.I+'–'+t.C+'</td><td>800, 1000 e 1500 m</td></tr>'+
+   '<tr><td>Tiros curtos</td><td class="n">'+t.V+'</td><td>400 m</td></tr></tbody></table></div>'+
+   '<p class="note">As faixas de FC do seu relógio: Z1 88–104, Z2 105–121, Z3 122–139, Z4 140–157, Z5 acima de 157 bpm. O treino leve fica até a Z3.</p></section>';
+  h+='<section class="card"><h3 class="h3s">Cadência nos treinos leves</h3><div class="tbl"><table><thead><tr><th>Semanas</th><th>Alvo</th><th>Alerta mínimo</th></tr></thead><tbody>'+
+   [['1–2',162],['3–4',164],['5–6',166],['7–8',168],['9–14',170]].map(function(r){return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+' epm</td><td class="n">'+(r[1]-4)+' epm</td></tr>'}).join('')+'</tbody></table></div>'+
+   '<p class="note">Você corria a cerca de 160 epm. Subir 2 epm a cada duas semanas evita aumentar o esforço de uma vez. Nas pontes, encurte o passo. Confira no seu relógio se ele aceita alerta de cadência.</p></section>';
+  var pk=[5,10,15,20].map(function(k){return '<tr><td>Km '+k+'</td><td class="n">'+fmtDur(k*P)+'</td></tr>'}).join('');
+  h+='<section class="card"><h3 class="h3s">Meia das Pontes, 07/03</h3><div class="tbl"><table><thead><tr><th>Trecho</th><th>Ritmo</th><th>Como</th></tr></thead><tbody>'+
+   '<tr><td>Km 1–3</td><td class="n">'+fmtP(P+2)+'–'+fmtP(P+5)+'</td><td>Saída controlada</td></tr>'+
+   '<tr><td>Km 4–16</td><td class="n">'+fmtP(P-2)+'–'+t.M+'</td><td>Constante</td></tr>'+
+   '<tr><td>Km 17–21</td><td class="n">'+t.M+' ou menos</td><td>Acelere só se estiver bem</td></tr></tbody></table></div>'+
+   '<div class="tbl" style="margin-top:8px"><table><thead><tr><th>Passagem</th><th>Tempo no ritmo-alvo</th></tr></thead><tbody>'+pk+'<tr><td>Chegada (21,1 km)</td><td class="n">'+fmtDur(HM*P)+'</td></tr></tbody></table></div>'+
+   '<p class="note">Géis nos km 6, 11 e 16, com água em todo posto. Não passe de '+fmtP(P-5)+'/km antes do km 15. Em 22/11 o GPS marcou 21,39 km: se isso se repetir, o ritmo no relógio para fechar '+fmtHMS(HM*P)+' oficiais é '+fmtP(HM*P/21.39)+'/km. Não corra a meia em jejum: a de 22/11 foi assim, sem gel.</p></section>';
+  h+='<section class="card"><h3 class="h3s">São Silvestre do Cerrado, 31/12</h3><div class="tbl"><table><thead><tr><th>Trecho</th><th>Ritmo</th><th>Como</th></tr></thead><tbody>'+
+   '<tr><td>Km 1–5</td><td class="n">'+fmtP(F5+20)+'–'+fmtP(F5+25)+'</td><td>Largada controlada</td></tr>'+
+   '<tr><td>Km 6–11</td><td class="n">'+fmtP(F5+12)+'–'+fmtP(F5+16)+'</td><td>Gel no km 8</td></tr>'+
+   '<tr><td>Km 12–15</td><td class="n">'+fmtP(F5+3)+'–'+fmtP(F5+10)+'</td><td>Termine mais rápido</td></tr></tbody></table></div>'+
+   '<p class="note">Meta de cerca de '+t.L+' (média de '+t.K+'/km), calculada a partir do seu 5K. Se os 5 primeiros km saírem fáceis e a FC ficar abaixo de 155, pode descer até '+fmtP(F5+10)+'/km. Para a meta de meia atual, a marca de 15K é '+fmtDur(HM*P/Math.pow(HM/15,1.06))+'.</p></section>';
+  h+='<section class="card"><h3 class="h3s">Treino no Garmin</h3><ul class="steps"><li>No Garmin Connect: Treinos, Criar treino, Corrida. Nomeie como S06_Ter_5x1000.</li><li>Etapas: aquecimento por distância, repetição com a etapa de esforço e a de recuperação por tempo, desaquecimento.</li><li>Deixe uma margem de 4 s/km na faixa de alerta de ritmo para o GPS não apitar a toda hora.</li></ul></section>';
+  return h;
+}
+
+/* ---------- Dieta ---------- */
+function vDiet(){
+  var i=cur,f=food(i),kg=S.set.kg,h='';
+  function box(k,open){var x=F[k];return '<details class="fp fp-'+k+'"'+(open?' open':'')+'><summary>'+x.t+'<span class="muted small" style="font-weight:400">'+(x.g==='—'?'':x.g+' g/kg')+'</span></summary><ul class="steps">'+x.l.map(function(y){return '<li>'+y+'</li>'}).join('')+'</ul></details>'}
+  h+='<section class="card"><h3>Hoje, '+lbl(i)+': '+f.t+'</h3><p class="small muted" style="margin-top:4px">A regra do dia segue o treino: carboidrato maior nos dias fortes e na véspera deles.</p></section>';
+  h+='<section class="card"><h3 class="h3s">Perfis de alimentação</h3>'+['hard','long','eve','after','light','eveRace','load','race'].map(function(k){return box(k,F[k]===f)}).join('')+'</section>';
+  h+='<section class="card"><h3 class="h3s">Referência em gramas ('+String(kg).replace('.',',')+' kg)</h3><div class="tbl"><table><thead><tr><th>Item</th><th>Por kg</th><th>Por dia</th></tr></thead><tbody>'+
+   [['Carboidrato, dia leve','3–4',3,4],['Carboidrato, qualidade','5–6',5,6],['Carboidrato, longão','6–7',6,7],['Proteína','1,2–1,4',1.2,1.4]].map(function(r){return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="n">'+Math.round(r[2]*kg)+'–'+Math.round(r[3]*kg)+' g</td></tr>'}).join('')+'</tbody></table></div>'+
+   '<p class="note">Valores de referência para quem corre 30 a 50 km por semana, e não uma prescrição. Os pontos de partida do plano antigo (cerca de 1,5 g/kg de carboidrato nos dias leves) ficavam abaixo disso. Uma nutricionista pode fixar calorias e porções para você.</p></section>';
+  h+='<section class="card"><h3 class="h3s">Hidratação e jejum</h3><ul class="steps"><li>Cerca de 3 L por dia, ajustando pela cor da urina (clara). Depois do treino, 500 a 750 ml nas 2 h seguintes.</li><li>Nos longões, 150 a 200 ml de água a cada 20 a 25 min.</li><li>Corrida em jejum só nas semanas 1 a 7, só na quarta, por no máximo 60 min e se você estiver bem. Do bloco específico em diante, coma antes de correr. Provas e treinos acima de 90 min nunca em jejum.</li><li>Evite perder peso nas semanas 8 a 12. Se quiser perder, vá devagar, no máximo cerca de 0,25 kg por semana.</li></ul></section>';
+  h+='<section class="card"><h3 class="h3s">Exames de 16/11</h3><div class="tbl"><table><thead><tr><th>Exame</th><th>Resultado</th><th>Referência</th></tr></thead><tbody>'+
+   [['LDL','206 mg/dL','< 130 (ótimo < 100)'],['Colesterol total','285 mg/dL','< 190'],['HDL','49 mg/dL','> 40'],['Triglicerídeos','148 mg/dL','< 150'],['Ureia','53 mg/dL','15 a 45'],['Creatinina','1,2 mg/dL','0,7 a 1,3'],['Hemoglobina','14,4 g/dL','13,5 a 17,5'],['Ferro sérico','96 mcg/dL','dentro da faixa']].map(function(r){return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td></tr>'}).join('')+'</tbody></table></div>'+
+   '<ul class="steps"><li>LDL acima de 190 mg/dL é uma faixa em que as diretrizes pedem avaliação médica para tratamento e investigação de causa familiar. Alimentação costuma reduzir o LDL em 10% a 20%, então ela ajuda, mas provavelmente não basta. Marque cardiologista ou endocrinologista.</li><li>Ureia alta junto de proteína alta: a meta aqui é 1,2 a 1,4 g/kg. Treino pesado e pouca água nas 48 h antes da coleta também elevam ureia e creatinina.</li><li>Repita lipídios, ureia e creatinina em 8 a 12 semanas, descansado, hidratado e sem treino forte nas 48 h anteriores. Peça também a ferritina.</li></ul>'+
+   '<p class="note">Informação geral, que não substitui o médico nem a nutricionista.</p></section>';
+  return h;
+}
+
+/* ---------- Registro ---------- */
+function kmChart(){
+  var W=340,mx=0,i;for(i=0;i<14;i++)mx=Math.max(mx,wKm(i),wDone(i));
+  var s='<svg viewBox="0 0 340 150" width="100%" role="img" aria-label="Quilômetros por semana, previsto e feito"><title>Km por semana</title>';
+  for(i=0;i<14;i++){
+    var x=5+i*24,hp=wKm(i)/mx*100,hd=wDone(i)/mx*100;
+    var pcl='var(--'+phc(PLAN[i].ph)+')';
+    s+='<rect x="'+x+'" y="'+(120-hp)+'" width="18" height="'+hp+'" rx="3" fill="'+pcl+'" fill-opacity=".22" stroke="'+pcl+'" stroke-width="1.5"/>';
+    if(hd>0)s+='<rect x="'+x+'" y="'+(120-hd)+'" width="18" height="'+hd+'" rx="3" fill="'+pcl+'"/>';
+    s+='<text x="'+(x+9)+'" y="136" text-anchor="middle">S'+(i+1)+'</text>';
+    if(i%2===0||i===13)s+='<text x="'+(x+9)+'" y="'+(116-hp)+'" text-anchor="middle">'+Math.round(wKm(i))+'</text>';
+  }
+  return s+'</svg>';
+}
+function wtChart(){
+  var a=S.wts.slice().sort(function(x,y){return x.d<y.d?-1:1});
+  if(a.length<2)return '<p class="small muted">Registre dois pesos ou mais para ver a linha.</p>';
+  var mn=Math.min.apply(null,a.map(function(x){return x.kg}))-0.5,mx=Math.max.apply(null,a.map(function(x){return x.kg}))+0.5;
+  var pts=a.map(function(x,k){return (30+k*(300/(a.length-1)))+','+(110-(x.kg-mn)/(mx-mn)*90)}).join(' ');
+  return '<svg viewBox="0 0 340 140" width="100%" role="img" aria-label="Peso ao longo do tempo"><title>Peso</title><polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>'+
+   a.map(function(x,k){return '<circle cx="'+(30+k*(300/(a.length-1)))+'" cy="'+(110-(x.kg-mn)/(mx-mn)*90)+'" r="3" fill="var(--accent)"/>'}).join('')+
+   '<text x="2" y="20">'+mx.toFixed(1).replace('.',',')+'</text><text x="2" y="112">'+mn.toFixed(1).replace('.',',')+'</text><text x="30" y="132">'+a[0].d.slice(8)+'/'+a[0].d.slice(5,7)+'</text><text x="330" y="132" text-anchor="end">'+a[a.length-1].d.slice(8)+'/'+a[a.length-1].d.slice(5,7)+'</text></svg>';
+}
+function vLog(){
+  var h='',td=new Date(),iso=td.getFullYear()+'-'+p2(td.getMonth()+1)+'-'+p2(td.getDate());
+  var done=Object.keys(S.done).length,tk=0;Object.keys(S.done).forEach(function(k){tk+=S.done[k].km||0});
+  h+='<section class="card"><h3 class="h3s">Quilômetros por semana</h3>'+kmChart()+'<p class="small muted">Contorno é o previsto; azul é o feito. '+done+' treinos registrados, '+fmtKm(tk)+' km no total.</p></section>';
+  h+='<section class="card"><h3 class="h3s">Peso</h3><div class="grid2"><label class="f">Data<input id="w-d" type="date" value="'+iso+'"></label><label class="f">Peso (kg)<input id="w-kg" inputmode="decimal" placeholder="78,5"></label></div>'+
+   '<div class="err" id="err" role="alert">'+msg+'</div><button class="btn pri" data-act="wadd">Adicionar peso</button><div style="margin-top:12px">'+wtChart()+'</div>';
+  msg='';
+  var a=S.wts.slice().sort(function(x,y){return x.d<y.d?1:-1});
+  if(a.length)h+='<div class="tbl" style="margin-top:8px"><table><tbody>'+a.map(function(x){return '<tr><td class="n">'+x.d.slice(8)+'/'+x.d.slice(5,7)+'/'+x.d.slice(0,4)+'</td><td class="n">'+String(x.kg).replace('.',',')+' kg</td><td style="text-align:right"><button class="btn sm" data-act="wdel" data-d="'+x.d+'">Remover</button></td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<p class="note">Pese em jejum, ao acordar, uma vez por semana.</p></section>';
+  h+='<section class="card"><h3 class="h3s">Cópia dos registros</h3><p class="small muted">Copie os treinos e pesos como texto para guardar em outro lugar.</p><div class="row" style="margin-top:8px"><button class="btn sm" data-act="copy">Copiar registros</button></div><div id="exp"></div></section>';
+  return h;
+}
+
+/* ---------- ações ---------- */
+function csv(){
+  var l=['data;km;tempo;fc;esforco;nota'];
+  Object.keys(S.done).sort().forEach(function(k){var e=S.done[k];l.push([k,e.km||'',e.t?fmtDur(e.t):'',e.hr||'',e.rpe||'',(e.n||'').replace(/;/g,',')].join(';'))});
+  l.push('');l.push('data;peso');S.wts.slice().sort(function(x,y){return x.d<y.d?-1:1}).forEach(function(x){l.push(x.d+';'+x.kg)});
+  return l.join('\n');
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-act]');if(!b||b.disabled)return;
+  var a=b.dataset.act;
+  if(a==='prev'){cur=Math.max(0,cur-1);editing=false;render()}
+  else if(a==='next'){cur=Math.min(LAST,cur+1);editing=false;render()}
+  else if(a==='tod'){cur=Math.max(0,Math.min(LAST,todayIdx()));editing=false;render()}
+  else if(a==='go'){cur=+b.dataset.i;editing=false;if(location.hash==='#hoje')render();else location.hash='#hoje'}
+  else if(a==='edit'){editing=true;render()}
+  else if(a==='cancel'){editing=false;render()}
+  else if(a==='del'){delete S.done[isoAt(cur)];touch();render()}
+  else if(a==='save'){
+    var km=num($('#f-km').value),t=parseDur($('#f-t').value),hr=num($('#f-hr').value),rpe=num($('#f-rpe').value),n=$('#f-n').value.trim();
+    if(!(km>0&&km<100)){msg='Informe a distância em km, por exemplo 12,1.';$('#err').textContent=msg;msg='';return}
+    if($('#f-t').value.trim()&&t===null){$('#err').textContent='Use o tempo como h:mm:ss ou mm:ss.';return}
+    S.done[isoAt(cur)]={km:Math.round(km*100)/100,t:t||0,hr:hr>0?Math.round(hr):0,rpe:rpe||0,n:n.slice(0,200)};
+    editing=false;touch();render();
+  }
+  else if(a==='wadd'){
+    var d=$('#w-d').value,kg=num($('#w-kg').value);
+    if(!d||!(kg>30&&kg<250)){$('#err').textContent='Informe a data e o peso em kg, por exemplo 78,5.';return}
+    S.wts=S.wts.filter(function(x){return x.d!==d});S.wts.push({d:d,kg:Math.round(kg*10)/10});S.set.kg=Math.round(kg*10)/10;touch();render();
+  }
+  else if(a==='wdel'){S.wts=S.wts.filter(function(x){return x.d!==b.dataset.d});touch();render()}
+  else if(a==='usepace'){S.set.pace=+b.dataset.v;touch();render()}
+  else if(a==='copy'){
+    var tx=csv(),ok=function(){$('#exp').innerHTML='<p class="small muted" style="margin-top:8px">Copiado.</p>'},
+      fb=function(){$('#exp').innerHTML='<textarea class="ex" readonly id="exp-t"></textarea>';var t=$('#exp-t');t.value=tx;t.focus();t.select()};
+    try{navigator.clipboard.writeText(tx).then(ok,fb)}catch(e){fb()}
+  }
+});
+document.addEventListener('change',function(ev){
+  var id=ev.target.id,v=ev.target.value;
+  if(id==='s-pace'){var p=parseP(v);if(p===null){msg='Use o formato m:ss entre 3:00 e 8:00, por exemplo 4:50.';render();return}S.set.pace=p;touch();render()}
+  else if(id==='s-kg'){var k=num(v);if(!(k>30&&k<250)){msg='Informe o peso em kg, por exemplo 78,5.';render();return}S.set.kg=k;touch();render()}
+  else if(id==='s-hr'){var h=num(v);if(!(h>=100&&h<=180)){msg='Informe a FC entre 100 e 180 bpm.';render();return}S.set.hr=Math.round(h);touch();render()}
+  else if(id==='s-k5'){var q=parseDur(v);if(q===null||q<780||q>2400){msg='Use o tempo do 5K como mm:ss, por exemplo 24:14.';render();return}S.set.k5=v.trim();touch();render()}
+  else if(id==='s-hm'){if(v.trim()&&parseDur(v)===null){msg='Use o tempo como h:mm:ss.';render();return}S.set.hm=v.trim();touch();render()}
+});
+window.addEventListener('hashchange',function(){render();window.scrollTo(0,0)});
+render();
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){try{navigator.serviceWorker.register('./sw.js')}catch(e){}})}
+</script>
+</body></html>
