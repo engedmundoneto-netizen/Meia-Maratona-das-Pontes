@@ -506,11 +506,12 @@ function vPace(){
    '<tr><td>Km 17–21</td><td class="n">'+t.M+' ou menos</td><td>Acelere só se estiver bem</td></tr></tbody></table></div>'+
    '<div class="tbl" style="margin-top:8px"><table><thead><tr><th>Passagem</th><th>Tempo no ritmo-alvo</th></tr></thead><tbody>'+pk+'<tr><td>Chegada (21,1 km)</td><td class="n">'+fmtDur(HM*P)+'</td></tr></tbody></table></div>'+
    '<p class="note">Géis nos km 6, 11 e 16, com água em todo posto. Não passe de '+fmtP(P-5)+'/km antes do km 15. Em 22/11 o GPS marcou 21,39 km: se isso se repetir, o ritmo no relógio para fechar '+fmtHMS(HM*P)+' oficiais é '+fmtP(HM*P/21.39)+'/km. Não corra a meia em jejum: a de 22/11 foi assim, sem gel.</p></section>';
+  var SSo=[19.2,-5.8,4.2,5.2,5.2,-0.8,4.2,-7.8,12.2,-7.8,5.2,-15.8,6.2,-7.8,-15.8],
+   SSp=function(a){return a.map(function(k){return fmtP(F5+15+SSo[k-1])}).filter(function(x,i,l){return l.indexOf(x)===i}).join(' / ')},
+   SSr=[['Km 1',[1],'Sobe 20 m, com multidão'],['Km 2–3',[2,3],'Desce'],['Km 4–5',[4,5],'Sobe leve'],['Km 6–7',[6,7],'Plano'],['Km 8',[8],'Desce. Gel'],['Km 9',[9],'Sobe. Não caminhe'],['Km 10',[10],'Desce'],['Km 11',[11],'Sobe leve'],['Km 12',[12],'Desce forte'],['Km 13',[13],'Sobe. Não caminhe'],['Km 14–15',[14,15],'Desce. Termine forte'],['Final',[],'Tudo o que sobrar']];
   h+='<section class="card"><h3 class="h3s">São Silvestre do Cerrado, 31/12</h3><div class="tbl"><table><thead><tr><th>Trecho</th><th>Ritmo</th><th>Como</th></tr></thead><tbody>'+
-   '<tr><td>Km 1–5</td><td class="n">'+fmtP(F5+20)+'–'+fmtP(F5+25)+'</td><td>Largada controlada</td></tr>'+
-   '<tr><td>Km 6–11</td><td class="n">'+fmtP(F5+12)+'–'+fmtP(F5+16)+'</td><td>Gel no km 8</td></tr>'+
-   '<tr><td>Km 12–15</td><td class="n">'+fmtP(F5+3)+'–'+fmtP(F5+10)+'</td><td>Termine mais rápido</td></tr></tbody></table></div>'+
-   '<p class="note">Meta de cerca de '+t.L+' (média de '+t.K+'/km), calculada a partir do seu 5K. Se os 5 primeiros km saírem fáceis e a FC ficar abaixo de 155, pode descer até '+fmtP(F5+10)+'/km. Para a meta de meia atual, a marca de 15K é '+fmtDur(HM*P/Math.pow(HM/15,1.06))+'.</p></section>';
+   SSr.map(function(r){return '<tr><td>'+r[0]+'</td><td class="n">'+(r[1].length?SSp(r[1]):'à vontade')+'</td><td>'+r[2]+'</td></tr>'}).join('')+'</tbody></table></div>'+
+   '<p class="note">Meta de cerca de '+t.L+' (média de '+t.K+'/km), calculada a partir do seu 5K. O percurso tem cerca de 86 m de descida líquida. Os ritmos seguem o relevo da sua prova de 2025, em que o ritmo caiu muito nas subidas dos km 9, 11 e 13. Nas subidas, encurte o passo e mantenha o esforço, não o ritmo. Pegue água em movimento. Até o km 5, mantenha a FC abaixo de 155. Se o relógio divergir das placas de km, confie nas placas. Para a meta de meia atual, a marca de 15K é '+fmtDur(HM*P/Math.pow(HM/15,1.06))+'.</p></section>';
   h+='<section class="card"><h3 class="h3s">Treino no Garmin</h3><ul class="steps"><li>No Garmin Connect: Treinos, Criar treino, Corrida. Nomeie como S06_Ter_5x1000.</li><li>Etapas: aquecimento por distância, repetição com a etapa de esforço e a de recuperação por tempo, desaquecimento.</li><li>Deixe uma margem de 4 s/km na faixa de alerta de ritmo para o GPS não apitar a toda hora.</li></ul></section>';
   return h;
 }
