@@ -206,8 +206,8 @@ function fmtKm(n){return (Math.round(n*10)/10).toString().replace('.',',')}
 function num(t){var n=parseFloat(String(t).replace(',','.'));return isFinite(n)?n:null}
 
 /* ---------- estado e salvamento ---------- */
-function defaults(){return {v:1,u:0,set:{pace:290,kg:78.5,hr:139,hm:'1:58:31',k5:'24:14'},done:{},wts:[],sw:[],opt:{}}}
-function norm(o){var d=defaults();o=o||{};d.u=o.u||0;d.set=Object.assign(d.set,o.set||{});if(!d.set.hm)d.set.hm='1:58:31';if(!d.set.k5)d.set.k5='24:14';d.done=o.done||{};d.wts=o.wts||[];d.opt={};Object.keys(o.opt||{}).forEach(function(k){var v=+o.opt[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(v===2||v===3))d.opt[k]=v});
+function defaults(){return {v:2,u:0,set:{pace:290,kg:78.5,hr:145,hm:'1:58:31',k5:'24:14'},done:{},wts:[],sw:[],opt:{}}}
+function norm(o){var d=defaults();o=o||{};d.u=o.u||0;d.set=Object.assign(d.set,o.set||{});if((o.v||1)<2&&d.set.hr===139)d.set.hr=145;if(!d.set.hm)d.set.hm='1:58:31';if(!d.set.k5)d.set.k5='24:14';d.done=o.done||{};d.wts=o.wts||[];d.opt={};Object.keys(o.opt||{}).forEach(function(k){var v=+o.opt[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(v===2||v===3))d.opt[k]=v});
   d.sw=(Array.isArray(o.sw)?o.sw:[]).filter(function(s){return Array.isArray(s)&&s.length===2&&s[0]>=0&&s[0]<=97&&s[1]>=0&&s[1]<=97&&s[0]!==s[1]}).slice(0,200);return d}
 var S=defaults();
 try{var raw=localStorage.getItem('mdp1');if(raw)S=norm(JSON.parse(raw))}catch(e){}
@@ -239,7 +239,7 @@ function touch(){S.u=Date.now();try{localStorage.setItem('mdp1',JSON.stringify(S
 function pace(){return S.set.pace}
 function pace5(){var s=parseDur(S.set.k5);return s&&s>780&&s<2400?s/5:290}
 function tok(){var P=pace(),F=pace5();return {M:fmtP(P),T:fmtP(F+12),I:fmtP(F-5),V:fmtP(F-20),C:fmtP(F-3),J:fmtP(F+5),
-  E:fmtP(F+60)+'–'+fmtP(F+80),R:fmtP(F+80)+'–'+fmtP(F+110),A:fmtP(F+25),B:fmtP(F+10),
+  E:fmtP(F+40)+'–'+fmtP(F+65),R:fmtP(F+80)+'–'+fmtP(F+110),A:fmtP(F+25),B:fmtP(F+10),
   K:fmtP(F+15),L:fmtHMS(15*(F+15)),H:fmtHMS(HM*P)}}
 function sub(s){var t=tok();return s.replace(/@([MTIVCJERABKLH])/g,function(_,k){return t[k]})}
 
@@ -258,12 +258,12 @@ var PLAN=[
   D('race','Circuito das Estações + longão',13,'Domingo, 13/12, no DAIA (Anápolis). A prova vale como o longão da semana e o total do dia é de 13 km. Com o 10K: 2 km de aquecimento a @E, 10 km controlados entre @T e @A (não é para correr no limite, a meta é fechar entre 50:30 e 52:00) e 1 km de volta à calma. Com o 5K: 2 km de aquecimento, 5 km a @T e 6 km leves a @E depois. FC máxima de 157 na prova. Gel só se passar de 60 min no total.',{q:10})]},
 {ph:'Construção de velocidade e força',a:'three',p:1,b:'full',d:[rA(),
   D('qual','Tiros de 400 m',7,'2 km de aquecimento, 6×400 m a @V com 1\'30" de trote entre eles e 1 km de desaquecimento a @R.',{q:2.4}),
-  D('easy','Leve e pliometria',7,'7 km a @E. Pode ser em jejum se estiver bem, por no máximo 60 min. Depois, a pliometria curta.',{s:'P'}),
+  D('easy','Leve e pliometria',7,'7 km a @E. Depois, a pliometria curta.',{s:'P'}),
   D('qual','Limiar curto',6,'2 km de aquecimento, 3 km a @T e 1 km de desaquecimento.',{q:3}),rB(),
   D('long','Longão leve',12,'12 km a @E. Nos últimos 2 km, acelere até @B.'),rD()]},
 {ph:'Construção de velocidade e força',a:'three',p:1,b:'full',d:[rA(),
   D('qual','Tiros de 400 m',8,'2 km de aquecimento, 8×400 m a @V com 1\'15" de trote entre eles e 1 km de desaquecimento.',{q:3.2}),
-  D('easy','Leve e pliometria',7,'7 km a @E. Pode ser em jejum se estiver bem, por no máximo 60 min. Depois, a pliometria curta.',{s:'P'}),
+  D('easy','Leve e pliometria',7,'7 km a @E. Depois, a pliometria curta.',{s:'P'}),
   D('qual','Limiar',7,'2 km de aquecimento, 4 km a @T e 1 km de desaquecimento.',{q:4}),rB(),
   D('long','Longão leve',13,'13 km a @E, sem trecho rápido: faltam 5 dias para a São Silvestre.'),rD()]},
 {ph:'Construção de velocidade e força',a:'reg',p:0,b:'full',d:[D('rest','Força A regenerativa',0,'',{s:'A'}),
@@ -273,7 +273,7 @@ var PLAN=[
   rD(),D('easy','Regenerativo',6,'6 km muito leves a @R.'),rD()]},
 {ph:'Construção de velocidade e força',a:'three',p:2,b:'full',d:[rA(),
   D('qual','Tiros de 1000 m',9,'2 km de aquecimento, 5×1000 m a @I com 2\' de trote entre eles e 1 km de desaquecimento.',{q:5}),
-  D('easy','Leve e pliometria',7,'7 km a @E. Pode ser em jejum se estiver bem, por no máximo 60 min. Depois, a pliometria curta.',{s:'P'}),
+  D('easy','Leve e pliometria',7,'7 km a @E. Depois, a pliometria curta.',{s:'P'}),
   D('qual','Limiar',8,'2 km de aquecimento, 5 km a @T e 1 km de desaquecimento.',{q:5}),rB(),
   D('long','Longão leve ondulado',14,'14 km a @E em percurso ondulado. Primeiro longão depois da prova: sem trecho rápido.'),rD()]},
 {ph:'Descarga',a:'two',p:1,b:'two',d:[rA(),
@@ -330,10 +330,15 @@ function swapUI(i,d,ti){
   var un=S.sw.length?'<button class="btn sm" data-act="swapundo">Desfazer última troca</button>':'';
   if(d.k==='race'||(ti>=0&&i<ti))return un?'<div class="row">'+un+'</div>':'';
   if(!swapping)return '<div class="row"><button class="btn sm" data-act="swapopen">Trocar este dia com outro</button>'+un+'</div>';
-  var o='',k,t;
-  for(k=Math.max(0,i-6,ti);k<=Math.min(LAST,i+6);k++){t=dayOf(k);if(k===i||t.k==='race')continue;
-    o+='<option value="'+k+'">'+DOW[k%7]+' '+lbl(k)+' · '+esc(t.h)+(t.km?' · '+fmtKm(t.km)+' km':'')+'</option>'}
-  return '<section class="card"><h3 class="h3s">Trocar com qual dia?</h3><p class="small muted">O treino de '+DOW[i%7]+' '+lbl(i)+' vai para o dia escolhido e o treino dele vem para cá. A prova não pode ser trocada. Os totais da semana se ajustam sozinhos.</p>'+
+  var op='',of='',k,t,ln;
+  for(k=Math.max(0,i-10);k<=Math.min(LAST,i+6);k++){t=dayOf(k);if(k===i||t.k==='race'||S.done[isoAt(k)])continue;
+    var past=ti>=0&&k<ti;if(past&&t.k==='rest'&&!t.s)continue;
+    ln='<option value="'+k+'">'+DOW[k%7]+' '+lbl(k)+' · '+esc(t.h)+(t.km?' · '+fmtKm(t.km)+' km':'')+(past?' · não feito':'')+'</option>';
+    if(past)op+=ln;else of+=ln}
+  var o=(op?'<optgroup label="Treinos que ficaram para trás">'+op+'</optgroup>':'')+(of?'<optgroup label="Próximos dias">'+of+'</optgroup>':'');
+  var nota=op?' Para fazer hoje um treino que ficou para trás, escolha-o na lista: o treino deste dia passa para o dia dele, que continua sem registro.':'';
+  if(!o)return '<section class="card"><h3 class="h3s">Trocar com qual dia?</h3><p class="small muted">Não há outro dia disponível para trocar agora.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="swapclose">Fechar</button></div></section>';
+  return '<section class="card"><h3 class="h3s">Trocar com qual dia?</h3><p class="small muted">O treino de '+DOW[i%7]+' '+lbl(i)+' vai para o dia escolhido e o treino dele vem para cá.'+nota+' A prova não pode ser trocada. Os totais da semana se ajustam sozinhos.</p>'+
    '<label class="f" style="margin-top:10px">Dia<select id="sw-to">'+o+'</select></label><div class="row" style="margin-top:10px"><button class="btn pri" data-act="swapdo">Trocar</button><button class="btn" data-act="swapclose">Cancelar</button></div></section>'
 }
 function wDone(w){var t=0;for(var j=0;j<7;j++){var e=S.done[isoAt(w*7+j)];if(e&&e.km)t+=e.km}return t}
@@ -490,7 +495,7 @@ function vPace(){
    '<tr><td>Limiar</td><td class="n">'+t.T+'</td><td>Tempo run, 3000 m</td></tr>'+
    '<tr><td>Intervalado</td><td class="n">'+t.I+'–'+t.C+'</td><td>800, 1000 e 1500 m</td></tr>'+
    '<tr><td>Tiros curtos</td><td class="n">'+t.V+'</td><td>400 m</td></tr></tbody></table></div>'+
-   '<p class="note">As faixas de FC do seu relógio: Z1 88–104, Z2 105–121, Z3 122–139, Z4 140–157, Z5 acima de 157 bpm. O treino leve fica até a Z3.</p></section>';
+   '<p class="note">As faixas de FC do seu relógio: Z1 88–104, Z2 105–121, Z3 122–139, Z4 140–157, Z5 acima de 157 bpm. No calor de Anápolis, o treino leve aceita até 145 bpm (começo da Z4). Passou disso, diminua o ritmo.</p></section>';
   h+='<section class="card"><h3 class="h3s">Cadência nos treinos leves</h3><div class="tbl"><table><thead><tr><th>Semanas</th><th>Alvo</th><th>Alerta mínimo</th></tr></thead><tbody>'+
    [['1–2',162],['3–4',164],['5–6',166],['7–8',168],['9–14',170]].map(function(r){return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+' epm</td><td class="n">'+(r[1]-4)+' epm</td></tr>'}).join('')+'</tbody></table></div>'+
    '<p class="note">Você corria a cerca de 160 epm. Subir 2 epm a cada duas semanas evita aumentar o esforço de uma vez. Nas pontes, encurte o passo. Confira no seu relógio se ele aceita alerta de cadência.</p></section>';
