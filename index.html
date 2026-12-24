@@ -206,9 +206,9 @@ function fmtKm(n){return (Math.round(n*10)/10).toString().replace('.',',')}
 function num(t){var n=parseFloat(String(t).replace(',','.'));return isFinite(n)?n:null}
 
 /* ---------- estado e salvamento ---------- */
-function defaults(){return {v:2,u:0,set:{pace:290,kg:78.5,hr:145,hm:'1:58:31',k5:'24:14'},done:{},wts:[],sw:[],opt:{}}}
-function norm(o){var d=defaults();o=o||{};d.u=o.u||0;d.set=Object.assign(d.set,o.set||{});if((o.v||1)<2&&d.set.hr===139)d.set.hr=145;if(!d.set.hm)d.set.hm='1:58:31';if(!d.set.k5)d.set.k5='24:14';d.done=o.done||{};d.wts=o.wts||[];d.opt={};Object.keys(o.opt||{}).forEach(function(k){var v=+o.opt[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(v===2||v===3))d.opt[k]=v});
-  d.sw=(Array.isArray(o.sw)?o.sw:[]).filter(function(s){return Array.isArray(s)&&s.length===2&&s[0]>=0&&s[0]<=97&&s[1]>=0&&s[1]<=97&&s[0]!==s[1]}).slice(0,200);return d}
+function defaults(){return {v:3,u:0,set:{pace:290,kg:78.5,hr:145,hm:'1:58:31',k5:'24:14'},done:{},wts:[],sw:[],opt:{},str:{}}}
+function norm(o){var d=defaults();o=o||{};d.u=o.u||0;d.set=Object.assign(d.set,o.set||{});if((o.v||1)<2&&d.set.hr===139)d.set.hr=145;if(!d.set.hm)d.set.hm='1:58:31';if(!d.set.k5)d.set.k5='24:14';d.done=o.done||{};d.wts=o.wts||[];d.str={};Object.keys(o.str||{}).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&o.str[k])d.str[k]=1});d.opt={};Object.keys(o.opt||{}).forEach(function(k){var v=+o.opt[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(v===2||v===3))d.opt[k]=v});
+  d.sw=(Array.isArray(o.sw)?o.sw:[]).filter(function(s){return Array.isArray(s)&&s.length===2&&s[0]>=0&&s[0]<=97&&s[1]>=0&&s[1]<=97&&s[0]!==s[1]}).filter(function(s){return (o.v||1)>=3||!(s[0]>=21&&s[0]<=27&&s[1]>=21&&s[1]<=27)}).slice(0,200);return d}
 var S=defaults();
 try{var raw=localStorage.getItem('mdp1');if(raw)S=norm(JSON.parse(raw))}catch(e){}
 var dbRef=null,saveT=null,saving=false,pending=false;
@@ -240,7 +240,7 @@ function pace(){return S.set.pace}
 function pace5(){var s=parseDur(S.set.k5);return s&&s>780&&s<2400?s/5:290}
 function tok(){var P=pace(),F=pace5();return {M:fmtP(P),T:fmtP(F+12),I:fmtP(F-5),V:fmtP(F-20),C:fmtP(F-3),J:fmtP(F+5),
   E:fmtP(F+40)+'–'+fmtP(F+65),R:fmtP(F+80)+'–'+fmtP(F+110),A:fmtP(F+25),B:fmtP(F+10),
-  K:fmtP(F+15),L:fmtHMS(15*(F+15)),H:fmtHMS(HM*P)}}
+  K:fmtP(F+15.4),L:fmtHMS(15.413*(F+15.4)),H:fmtHMS(HM*P)}}
 function sub(s){var t=tok();return s.replace(/@([MTIVCJERABKLH])/g,function(_,k){return t[k]})}
 
 /* ---------- plano ---------- */
@@ -261,15 +261,14 @@ var PLAN=[
   D('easy','Leve e pliometria',7,'7 km a @E. Depois, a pliometria curta.',{s:'P'}),
   D('qual','Limiar curto',6,'2 km de aquecimento, 3 km a @T e 1 km de desaquecimento.',{q:3}),rB(),
   D('long','Longão leve',12,'12 km a @E. Nos últimos 2 km, acelere até @B.'),rD()]},
-{ph:'Construção de velocidade e força',a:'three',p:1,b:'full',d:[rA(),
-  D('qual','Tiros de 400 m',8,'2 km de aquecimento, 8×400 m a @V com 1\'15" de trote entre eles e 1 km de desaquecimento.',{q:3.2}),
+{ph:'Construção de velocidade e força',a:'two',p:1,b:'full',d:[D('long','Longão leve',12,'12 km a @E, sem trecho rápido. Dois dias depois da prova de 5 km, sem forçar.'),rA(),
   D('easy','Leve e pliometria',7,'7 km a @E. Depois, a pliometria curta.',{s:'P'}),
   D('qual','Limiar',7,'2 km de aquecimento, 4 km a @T e 1 km de desaquecimento.',{q:4}),rB(),
-  D('long','Longão leve',13,'13 km a @E, sem trecho rápido: faltam 5 dias para a São Silvestre.'),rD()]},
+  D('qual','Tiros de 400 m',8,'2 km de aquecimento, 8×400 m a @V com 1\'15" de trote entre eles e 1 km de desaquecimento.',{q:3.2}), rD()]},
 {ph:'Construção de velocidade e força',a:'reg',p:0,b:'full',d:[D('rest','Força A regenerativa',0,'',{s:'A'}),
   D('qual','Tiros de 800 m',6,'1,5 km de aquecimento, 3×800 m a @C com 2\' de trote entre eles e 1 km de desaquecimento.',{q:2.4}),
   D('rest','Descanso',0,'Sem corrida. Beba água ao longo do dia.'),
-  D('race','São Silvestre do Cerrado, 15 km',15,'Goiânia a Trindade, 31/12. Meta de cerca de @L (média de @K/km). Plano por trechos na aba Ritmos. Gel no km 8.'),
+  D('race','São Silvestre do Cerrado, 15 km',15,'Goiânia a Trindade, 31/12. Concentração às 6h e largada às 6h30. Percurso de cerca de 15,4 km. Meta de cerca de @L (média de @K/km). Plano pelos 6 trechos oficiais na aba Ritmos. Gel no km 8.'),
   rD(),D('easy','Regenerativo',6,'6 km muito leves a @R.'),rD()]},
 {ph:'Construção de velocidade e força',a:'three',p:2,b:'full',d:[rA(),
   D('qual','Tiros de 1000 m',9,'2 km de aquecimento, 5×1000 m a @I com 2\' de trote entre eles e 1 km de desaquecimento.',{q:5}),
@@ -331,8 +330,8 @@ function swapUI(i,d,ti){
   if(d.k==='race'||(ti>=0&&i<ti))return un?'<div class="row">'+un+'</div>':'';
   if(!swapping)return '<div class="row"><button class="btn sm" data-act="swapopen">Trocar este dia com outro</button>'+un+'</div>';
   var op='',of='',k,t,ln;
-  for(k=Math.max(0,i-10);k<=Math.min(LAST,i+6);k++){t=dayOf(k);if(k===i||t.k==='race'||S.done[isoAt(k)])continue;
-    var past=ti>=0&&k<ti;if(past&&t.k==='rest'&&!t.s)continue;
+  for(k=Math.max(0,i-10);k<=Math.min(LAST,i+6);k++){t=dayOf(k);if(k===i||t.k==='race'||S.done[isoAt(k)]||S.str[isoAt(k)])continue;
+    var past=ti>=0&&k<ti;if(past)continue;
     ln='<option value="'+k+'">'+DOW[k%7]+' '+lbl(k)+' · '+esc(t.h)+(t.km?' · '+fmtKm(t.km)+' km':'')+(past?' · não feito':'')+'</option>';
     if(past)op+=ln;else of+=ln}
   var o=(op?'<optgroup label="Treinos que ficaram para trás">'+op+'</optgroup>':'')+(of?'<optgroup label="Próximos dias">'+of+'</optgroup>':'');
@@ -402,12 +401,13 @@ function strengthHTML(code,w,n){
     if(!pol)rowsB.push(['Skipping A explosivo',s2+' séries de 20 s'],['Elevação de panturrilha explosiva',s2+' séries de 15']);
     rowsB.push(n===3?['Pallof press no cabo',s2+' séries de 10 por lado']:['Prancha lateral',s2+' séries de 30 s por lado']);
     h='<h3 class="h3s">Força B: tronco e reatividade · '+(b==='full'?'cerca de 30 min':b==='two'?'cerca de 25 min':'cerca de 20 min, leve, sem impacto')+'</h3>'+optBar('B',n)+'<ul class="steps">'+rowsB.map(li).join('')+'</ul>'+
-      '<p class="note">Não cansa as pernas antes do longão de sábado. Antes, 3 a 5 min de mobilidade.'+vl('mobilidade','ver mobilidade')+(n===3?' Na academia, use carga moderada e termine cada série com 2 a 3 repetições sobrando.':'')+'</p>';
+      '<p class="note">Não cansa as pernas antes do treino de sábado. Antes, 3 a 5 min de mobilidade.'+vl('mobilidade','ver mobilidade')+(n===3?' Na academia, use carga moderada e termine cada série com 2 a 3 repetições sobrando.':'')+'</p>';
   }
   return h;
 }
 
 /* ---------- navegação ---------- */
+var STRN={A:'Força A',B:'Força B',P:'Pliometria'},STRL={A:'a Força A',B:'a Força B',P:'a pliometria'};
 var cur=Math.max(0,Math.min(LAST,todayIdx())),editing=false,swapping=false,msg='';
 function route(){var r=location.hash.slice(1);return ['hoje','plano','ritmos','registro'].indexOf(r)>=0?r:'hoje'}
 function render(){
@@ -428,7 +428,7 @@ function vToday(){
    '<h2 style="margin-top:10px">'+d.h+'</h2>'+(d.km?'<div class="km"><b>'+fmtKm(d.km)+'</b><span>km previstos</span></div>':'')+
    '<p class="detail">'+sub(d.d||(d.s?'Sem corrida. Faça a sessão de força e a mobilidade.':REST))+'</p>'+
    (d.k==='easy'||d.k==='long'?'<p class="small muted" style="margin-top:8px">Nos trechos leves, mantenha a FC até '+S.set.hr+' bpm. Se passar, diminua o ritmo ou caminhe um pouco.</p>':'')+(d.km?warm(d):'')+
-   (d.s?'<div style="margin-top:12px">'+strengthHTML(d.s,w,S.opt[iso]||1)+'</div>':'')+'</section>';
+   (d.s?'<div style="margin-top:12px">'+strengthHTML(d.s,w,S.opt[iso]||1)+'</div><div class="row" style="margin-top:12px"><button class="btn'+(S.str[iso]?'':' pri')+'" data-act="strdo" aria-pressed="'+(!!S.str[iso])+'">'+(S.str[iso]?'✓ '+STRN[d.s]+' feita · desmarcar':'Marcar '+STRL[d.s]+' como feita')+'</button></div>':'')+'</section>';
   h+=swapUI(i,d,ti);
   if(e&&!editing){
     h+='<section class="card"><div class="row between"><h3>Treino registrado</h3><span class="chip easy">Feito</span></div><p style="margin-top:8px">'+
@@ -462,7 +462,7 @@ function vPlan(){
     h+='<details class="wk '+phc(wk.ph)+'"'+(w2===cw?' open':'')+'><summary><span>Semana '+(w2+1)+' · '+lbl(w2*7)+' a '+lbl(w2*7+6)+'<small>'+wk.ph+'</small></span><b style="font-family:var(--fd)">'+fmtKm(wKm(w2))+' km</b></summary><div>';
     for(var j=0;j<7;j++){
       var i=w2*7+j,d=dayOf(i),e=S.done[isoAt(i)];
-      h+='<button class="day k-'+d.k+(i===ti?' cur':'')+'" data-act="go" data-i="'+i+'"><span class="d"><b>'+DOW[j]+'</b>'+lbl(i)+'</span><span class="h"><span class="chip '+d.k+'" style="margin-bottom:2px">'+TYPE[d.k]+'</span><span class="t">'+d.h+(perm()[i]!==i?' · trocado':'')+(e?' · feito':'')+'</span></span><span class="k">'+(d.km?fmtKm(d.km):'')+'</span></button>';
+      h+='<button class="day k-'+d.k+(i===ti?' cur':'')+'" data-act="go" data-i="'+i+'"><span class="d"><b>'+DOW[j]+'</b>'+lbl(i)+'</span><span class="h"><span class="chip '+d.k+'" style="margin-bottom:2px">'+TYPE[d.k]+'</span><span class="t">'+d.h+(perm()[i]!==i?' · trocado':'')+(e?' · feito':'')+(d.s&&S.str[isoAt(i)]?' · '+STRN[d.s].toLowerCase()+' feita':'')+'</span></span><span class="k">'+(d.km?fmtKm(d.km):'')+'</span></button>';
     }
     h+='</div></details>';
   }
@@ -506,12 +506,11 @@ function vPace(){
    '<tr><td>Km 17–21</td><td class="n">'+t.M+' ou menos</td><td>Acelere só se estiver bem</td></tr></tbody></table></div>'+
    '<div class="tbl" style="margin-top:8px"><table><thead><tr><th>Passagem</th><th>Tempo no ritmo-alvo</th></tr></thead><tbody>'+pk+'<tr><td>Chegada (21,1 km)</td><td class="n">'+fmtDur(HM*P)+'</td></tr></tbody></table></div>'+
    '<p class="note">Géis nos km 6, 11 e 16, com água em todo posto. Não passe de '+fmtP(P-5)+'/km antes do km 15. Em 22/11 o GPS marcou 21,39 km: se isso se repetir, o ritmo no relógio para fechar '+fmtHMS(HM*P)+' oficiais é '+fmtP(HM*P/21.39)+'/km. Não corra a meia em jejum: a de 22/11 foi assim, sem gel.</p></section>';
-  var SSo=[19.2,-5.8,4.2,5.2,5.2,-0.8,4.2,-7.8,12.2,-7.8,5.2,-15.8,6.2,-7.8,-15.8],
-   SSp=function(a){return a.map(function(k){return fmtP(F5+15+SSo[k-1])}).filter(function(x,i,l){return l.indexOf(x)===i}).join(' / ')},
-   SSr=[['Km 1',[1],'Sobe 20 m, com multidão'],['Km 2–3',[2,3],'Desce'],['Km 4–5',[4,5],'Sobe leve'],['Km 6–7',[6,7],'Plano'],['Km 8',[8],'Desce. Gel'],['Km 9',[9],'Sobe. Não caminhe'],['Km 10',[10],'Desce'],['Km 11',[11],'Sobe leve'],['Km 12',[12],'Desce forte'],['Km 13',[13],'Sobe. Não caminhe'],['Km 14–15',[14,15],'Desce. Termine forte'],['Final',[],'Tudo o que sobrar']];
+  var SSd=[1,1.5,8.5,1.25,0.77,2.393],SSo=[13.8,-8.2,3.5,-11.2,28.8,-16.2],
+   SSr=[['Trecho 1 · km 0–1',0,'Sobe 17 m. Controle a largada'],['Trecho 2 · km 1–2,5',1,'Desce 43 m. Encontre o ritmo'],['Trecho 3 · km 2,5–11',2,'Ondulado. Controle o esforço, não o pace. Gel no km 8'],['Trecho 4 · km 11–12,25',3,'Desce 59 m. Preserve energia'],['Trecho 5 · km 12,25–13',4,'Sobe 36,5 m (4,7%). Respeite a subida, sem caminhar'],['Trecho 6 · km 13–15,4',5,'Desce 46 m. Progrida se tiver reserva']];
   h+='<section class="card"><h3 class="h3s">São Silvestre do Cerrado, 31/12</h3><div class="tbl"><table><thead><tr><th>Trecho</th><th>Ritmo</th><th>Como</th></tr></thead><tbody>'+
-   SSr.map(function(r){return '<tr><td>'+r[0]+'</td><td class="n">'+(r[1].length?SSp(r[1]):'à vontade')+'</td><td>'+r[2]+'</td></tr>'}).join('')+'</tbody></table></div>'+
-   '<p class="note">Meta de cerca de '+t.L+' (média de '+t.K+'/km), calculada a partir do seu 5K. O percurso tem cerca de 86 m de descida líquida. Os ritmos seguem o relevo da sua prova de 2025, em que o ritmo caiu muito nas subidas dos km 9, 11 e 13. Nas subidas, encurte o passo e mantenha o esforço, não o ritmo. Pegue água em movimento. Até o km 5, mantenha a FC abaixo de 155. Se o relógio divergir das placas de km, confie nas placas. Para a meta de meia atual, a marca de 15K é '+fmtDur(HM*P/Math.pow(HM/15,1.06))+'.</p></section>';
+   SSr.map(function(r){return '<tr><td>'+r[0]+'</td><td class="n">'+fmtP(F5+15.4+SSo[r[1]])+'</td><td>'+r[2]+'</td></tr>'}).join('')+'</tbody></table></div>'+
+   '<p class="note">Meta de cerca de '+t.L+' (média de '+t.K+'/km) em cerca de 15,4 km, a distância do traçado da organização, calculada a partir do seu 5K. A prova é anunciada como 15 km: confirme com a organização. Os trechos são os divulgados por ela. Largada às 6h30, com concentração às 6h. No trecho 5, que vem depois de 12 km, o seu ritmo caiu muito em 2025: encurte o passo e mantenha o esforço. Pegue água em movimento. Até o km 5, mantenha a FC abaixo de 155. No calor, some uns 8 s/km nos trechos 1 a 3 (plano B, perto de 1:20). O relógio deve marcar entre 15,6 e 15,8 km: se divergir das placas de km, confie nas placas.</p></section>';
   h+='<section class="card"><h3 class="h3s">Treino no Garmin</h3><ul class="steps"><li>No Garmin Connect: Treinos, Criar treino, Corrida. Nomeie como S06_Ter_5x1000.</li><li>Etapas: aquecimento por distância, repetição com a etapa de esforço e a de recuperação por tempo, desaquecimento.</li><li>Deixe uma margem de 4 s/km na faixa de alerta de ritmo para o GPS não apitar a toda hora.</li></ul></section>';
   return h;
 }
@@ -557,6 +556,7 @@ function vLog(){
 function csv(){
   var l=['data;km;tempo;fc;esforco;nota'];
   Object.keys(S.done).sort().forEach(function(k){var e=S.done[k];l.push([k,e.km||'',e.t?fmtDur(e.t):'',e.hr||'',e.rpe||'',(e.n||'').replace(/;/g,',')].join(';'))});
+  l.push('');l.push('data;sessao de forca ou pliometria feita');Object.keys(S.str).sort().forEach(function(k){l.push(k+';sim')});
   l.push('');l.push('data;peso');S.wts.slice().sort(function(x,y){return x.d<y.d?-1:1}).forEach(function(x){l.push(x.d+';'+x.kg)});
   return l.join('\n');
 }
@@ -568,6 +568,7 @@ document.addEventListener('click',function(ev){
   else if(a==='tod'){cur=Math.max(0,Math.min(LAST,todayIdx()));editing=false;swapping=false;render()}
   else if(a==='go'){cur=+b.dataset.i;editing=false;swapping=false;if(location.hash==='#hoje')render();else location.hash='#hoje'}
   else if(a==='opt'){var on=+b.dataset.n,kk=isoAt(cur);if(on===2||on===3)S.opt[kk]=on;else delete S.opt[kk];touch();render()}
+  else if(a==='strdo'){var sk=isoAt(cur);if(S.str[sk])delete S.str[sk];else S.str[sk]=1;touch();render()}
   else if(a==='swapopen'){swapping=true;render()}
   else if(a==='swapclose'){swapping=false;render()}
   else if(a==='swapdo'){var to=+$('#sw-to').value;if(isFinite(to)&&to>=0&&to<=LAST&&to!==cur&&dayOf(to).k!=='race'&&dayOf(cur).k!=='race'){S.sw.push([cur,to]);touch()}swapping=false;render()}
